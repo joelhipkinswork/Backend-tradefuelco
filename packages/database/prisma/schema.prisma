@@ -1,0 +1,70 @@
+// Trade Fuel — one Postgres database shared by the services for now.
+// Each service owns its own tables; if a service is ever split out to its own
+// database, move its models to a schema of its own.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── identity-service ─────────────────────────────────────
+
+/// ADMIN/STAFF are the Trade Fuel team; CLIENT is a contractor customer.
+enum UserRole {
+  ADMIN
+  STAFF
+  CLIENT
+}
+
+model User {
+  id            String          @id @default(uuid())
+  email         String          @unique
+  /// Null for Google-only accounts until they set a password.
+  passwordHash  String?
+  name          String?
+  avatarUrl     String?
+  /// Google's stable account id (`sub`), set on first Google sign-in.
+  googleId      String?         @unique
+  emailVerified Boolean         @default(false)
+  role          UserRole        @default(CLIENT)
+  isActive      Boolean         @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  sessions      Session[]
+  passwordResets PasswordReset[]
+}
+
+/// One signed-in device/browser. Holds the hash of its current refresh token;
+/// each refresh rotates it (old row revoked, new row created).
+model Session {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  userAgent    String?
+  ip           String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  /// Set when this token was rotated: the session that replaced it.
+  replacedById String?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}

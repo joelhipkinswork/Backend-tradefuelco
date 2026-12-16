@@ -1,0 +1,24 @@
+{
+  "name": "tradefuel",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @tradefuel/database generate",
+    "db:migrate": "pnpm --filter @tradefuel/database migrate:dev",
+    "db:deploy": "pnpm --filter @tradefuel/database migrate:deploy",
+    "db:seed": "pnpm --filter @tradefuel/database seed",
+    "db:studio": "pnpm --filter @tradefuel/database studio"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "turbo": "^2.11.0",
+    "typescript": "~5.9.3"
+  }
+}
