@@ -26,10 +26,12 @@ This repo is the backend for its client dashboard + mobile app. Areeb builds it.
   (needs accounts): SMTP, Stripe (`/pay` has a test button, off in production), texts/phone number, Google/Facebook, ad accounts, AI.
 - `/assistant` is keyword rules in `src/lib/assistant.ts`, not AI yet. It only makes drafts.
 - Prospect Feed (Topline Pro feature) left out on purpose until the rules of Nextdoor-type sites are checked.
-- These features go on mobile later.
+- Mobile app: `apps/mobile` (Expo SDK 58, Expo Router). Today / Leads / Jobs (photos) / Inbox / More, same workspace API. See its README.
+- Sign-up: `PUBLIC_SIGNUP` (off in production) = only people with an open invite can create accounts.
+- Production: app/api.tradefuelco.com on the Trade Fuel VPS, steps in deploy/README.md (nightly backups via deploy/backup.sh).
 - Local demo login (dev DB only): dashboard.demo@example.com / DemoPass123! (ADMIN).
 - Branding follows tradefuelco.com: Archivo (wide cut for headings), ink #15181D, fuel #FF5000
   (text orange #BC3B00), cream #F4F3F0, pill buttons, wrench-flame mark (`components/shell/logo.tsx`).
   Tokens in `apps/dashboard/src/app/globals.css`. Billing packages mirror tradefuelco.com/packages.
 - Product inspiration: toplinepro.com (features and flow only; own design and copy).
-- Later: add a Login link on tradefuelco.com that points to this dashboard.
+- Later: add a Login link on tradefuelco.com that points to this dashboard (site source isn't in this repo).
