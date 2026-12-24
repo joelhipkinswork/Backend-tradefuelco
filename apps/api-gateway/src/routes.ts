@@ -15,7 +15,12 @@ export interface ServiceRoute {
 
 export const ROUTES: ServiceRoute[] = [
   { name: "identity-service", target: config.services.identity, paths: ["/auth", "/users"] },
-  // { name: "leads-service", target: config.services.leads, paths: ["/leads", "/calls"] },
+  {
+    name: "crm-service",
+    target: config.services.crm,
+    // /crm needs a sign-in; /public, /intake and /files don't.
+    paths: ["/crm", "/public", "/intake", "/files"],
+  },
 ];
 
 /** Auth endpoints that get a tighter per-IP rate limit (brute force / email spam). */
@@ -26,3 +31,6 @@ export const RATE_LIMITED_AUTH_PATHS = [
   "/auth/password/forgot",
   "/auth/password/reset",
 ];
+
+/** Open endpoints: homeowner links and website forms. */
+export const RATE_LIMITED_PUBLIC_PATHS = ["/public", "/intake"];

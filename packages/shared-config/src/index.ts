@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "fs";
-import { dirname, join } from "path";
+import { dirname, join, resolve } from "path";
 
 /**
  * Loads the repo-root .env into process.env on import, without overriding
@@ -7,7 +7,7 @@ import { dirname, join } from "path";
  * walk up from cwd until we find it. Import this package before anything that
  * reads env (Prisma reads DATABASE_URL straight from process.env).
  */
-function loadRootEnv() {
+function loadRootEnv(): string | undefined {
   let dir = process.cwd();
   for (;;) {
     const file = join(dir, ".env");
@@ -19,15 +19,16 @@ function loadRootEnv() {
         if (process.env[key] !== undefined) continue;
         process.env[key] = raw.trim().replace(/^(['"])(.*)\1$/, "$2");
       }
-      return;
+      return dir;
     }
+    if (existsSync(join(dir, "pnpm-workspace.yaml"))) return dir;
     const parent = dirname(dir);
-    if (parent === dir) return;
+    if (parent === dir) return undefined;
     dir = parent;
   }
 }
 
-loadRootEnv();
+const rootDir = loadRootEnv();
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -53,11 +54,13 @@ export const config = {
   ports: {
     gateway: Number(process.env.GATEWAY_PORT ?? 4400),
     identity: Number(process.env.IDENTITY_SERVICE_PORT ?? 4401),
+    crm: Number(process.env.CRM_SERVICE_PORT ?? 4402),
   },
 
   /** Internal URLs the gateway proxies to. Only the gateway is public. */
   services: {
     identity: stripSlash(process.env.IDENTITY_SERVICE_URL ?? "http://localhost:4401"),
+    crm: stripSlash(process.env.CRM_SERVICE_URL ?? "http://localhost:4402"),
   },
 
   jwt: {
@@ -73,6 +76,13 @@ export const config = {
 
   corsOrigins: list("CORS_ORIGINS"),
   dashboardUrl: stripSlash(process.env.DASHBOARD_URL ?? "http://localhost:4300"),
+
+  /** Where uploaded job photos are kept. Put it on a persistent volume in production. */
+  uploadDir: resolve(rootDir ?? process.cwd(), process.env.UPLOAD_DIR || "uploads"),
+  /** "Test payment" on homeowner invoices marks them paid with no money moving, so it is off in production. */
+  testPayments: process.env.TEST_PAYMENTS ? process.env.TEST_PAYMENTS === "true" : !isProd,
+  /** Gets client requests (new page, plan questions). Empty = only saved in the dashboard. */
+  supportEmail: process.env.SUPPORT_EMAIL ?? "",
 
   mail: {
     smtpHost: process.env.SMTP_HOST ?? "",

@@ -1,0 +1,104 @@
+# Production stack on the Trade Fuel VPS. Run from /opt/tradefuel:
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production up -d --build
+name: tradefuel
+
+x-backend: &backend
+  image: tradefuel-backend
+  pull_policy: never
+  restart: unless-stopped
+  env_file: .env.production
+  environment:
+    NODE_ENV: production
+    DATABASE_URL: postgresql://tradefuel:${POSTGRES_PASSWORD}@postgres:5432/tradefuel
+    IDENTITY_SERVICE_URL: http://identity:4401
+    CRM_SERVICE_URL: http://crm:4402
+    UPLOAD_DIR: /data/uploads
+  logging: &logging
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tradefuel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: tradefuel
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradefuel -d tradefuel"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  migrate:
+    <<: *backend
+    build: { context: .., dockerfile: Dockerfile, target: backend }
+    pull_policy: build
+    restart: "no"
+    working_dir: /app/packages/database
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  identity:
+    <<: *backend
+    working_dir: /app/apps/identity-service
+    command: ["node", "dist/main.js"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    mem_limit: 512m
+
+  crm:
+    <<: *backend
+    working_dir: /app/apps/crm-service
+    command: ["node", "dist/main.js"]
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    mem_limit: 512m
+
+  gateway:
+    <<: *backend
+    working_dir: /app/apps/api-gateway
+    command: ["node", "dist/main.js"]
+    depends_on: [identity, crm]
+    mem_limit: 384m
+
+  dashboard:
+    image: tradefuel-dashboard
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: dashboard
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+    restart: unless-stopped
+    mem_limit: 512m
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [gateway, dashboard]
+    logging: *logging
+
+volumes:
+  postgres_data:
+  uploads:
+  caddy_data:
+  caddy_config:

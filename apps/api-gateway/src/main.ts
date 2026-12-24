@@ -7,7 +7,7 @@ import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { AppModule } from "./app.module";
 import { proxyFor, requestId } from "./proxy";
-import { RATE_LIMITED_AUTH_PATHS, ROUTES } from "./routes";
+import { RATE_LIMITED_AUTH_PATHS, RATE_LIMITED_PUBLIC_PATHS, ROUTES } from "./routes";
 
 async function bootstrap() {
   // bodyParser off: proxied bodies must reach the services untouched.
@@ -29,6 +29,16 @@ async function bootstrap() {
       standardHeaders: "draft-8",
       legacyHeaders: false,
       message: { statusCode: 429, message: "Too many attempts, try again in a minute" },
+    }),
+  );
+  app.use(
+    RATE_LIMITED_PUBLIC_PATHS,
+    rateLimit({
+      windowMs: 60_000,
+      limit: 60,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      message: { statusCode: 429, message: "Too many requests, try again in a minute" },
     }),
   );
   for (const route of ROUTES) app.use(proxyFor(route));
