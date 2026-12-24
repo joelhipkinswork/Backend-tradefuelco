@@ -6,9 +6,10 @@ import { toast } from "sonner";
 import { GoogleButton } from "@/components/google-button";
 import { Button, Field, Input } from "@/components/ui";
 import { authApi } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useSignupOpen } from "@/lib/auth";
 
 export default function LoginPage() {
+  const open = useSignupOpen();
   const { signIn } = useAuth();
   const [busy, setBusy] = useState(false);
 
@@ -55,12 +56,14 @@ export default function LoginPage() {
           Sign in
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted">
-        New to Trade Fuel?{" "}
-        <Link href="/register" className="font-medium text-brand-text hover:underline">
-          Create an account
-        </Link>
-      </p>
+      {open !== false && (
+        <p className="mt-6 text-center text-sm text-muted">
+          New to Trade Fuel?{" "}
+          <Link href="/register" className="font-medium text-brand-text hover:underline">
+            Create an account
+          </Link>
+        </p>
+      )}
     </>
   );
 }

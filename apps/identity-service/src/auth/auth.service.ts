@@ -36,11 +36,27 @@ export class AuthService {
     private readonly mail: MailService,
   ) {}
 
+  /** What the sign-in screens should offer. */
+  options() {
+    return { signup: config.publicSignup, google: config.google.clientIds.length > 0 };
+  }
+
+  /** With public sign-up off, a new account needs an open invite for that email. */
+  private async assertCanSignUp(email: string) {
+    if (config.publicSignup) return;
+    const invite = await prisma.member.findFirst({
+      where: { email: { equals: email, mode: "insensitive" }, userId: null, inviteExpiresAt: { gt: new Date() } },
+      select: { id: true },
+    });
+    if (!invite) throw new ForbiddenException("Accounts are by invite only. Ask Trade Fuel or your business owner for an invite.");
+  }
+
   async register(dto: RegisterDto, meta: ClientMeta): Promise<AuthResponse> {
     const email = normalizeEmail(dto.email);
     if (await prisma.user.findUnique({ where: { email } })) {
       throw new ConflictException("An account with this email already exists");
     }
+    await this.assertCanSignUp(email);
     const user = await prisma.user.create({
       data: {
         email,
@@ -86,6 +102,7 @@ export class AuthService {
       (await prisma.user.findUnique({ where: { email } }));
 
     if (!user) {
+      await this.assertCanSignUp(email);
       user = await prisma.user.create({
         data: {
           email,

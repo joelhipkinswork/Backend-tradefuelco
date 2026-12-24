@@ -6,11 +6,13 @@ import { toast } from "sonner";
 import { GoogleButton } from "@/components/google-button";
 import { Button, Field, Input } from "@/components/ui";
 import { authApi } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { AFTER_SIGN_IN, useAuth, useSignupOpen } from "@/lib/auth";
 
 export default function RegisterPage() {
   const { signIn } = useAuth();
   const [busy, setBusy] = useState(false);
+  const open = useSignupOpen();
+  const invited = typeof window !== "undefined" && sessionStorage.getItem(AFTER_SIGN_IN)?.startsWith("/invite/");
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -24,6 +26,19 @@ export default function RegisterPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (open === false && !invited) {
+    return (
+      <>
+        <h1 className="text-2xl font-semibold tracking-tight">Accounts are by invite</h1>
+        <p className="mt-1.5 mb-8 text-sm text-muted">
+          Trade Fuel sets up your dashboard and emails you an invite. Open the link in that email to create your account.
+          Not a client yet? See our packages at tradefuelco.com.
+        </p>
+        <Link href="/login"><Button size="lg" className="w-full">Sign in</Button></Link>
+      </>
+    );
   }
 
   return (

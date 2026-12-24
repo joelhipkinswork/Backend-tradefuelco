@@ -65,3 +65,12 @@ export function useAuth() {
 }
 
 export const isTeam = (u: AuthUser | null) => u?.role === "ADMIN" || u?.role === "STAFF";
+
+/** Whether anyone can create an account (null while loading). The server enforces it; this only shapes the screens. */
+export function useSignupOpen() {
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => {
+    authApi.options().then((o) => setOpen(o.signup), () => setOpen(true));
+  }, []);
+  return open;
+}

@@ -83,6 +83,8 @@ export const config = {
   testPayments: process.env.TEST_PAYMENTS ? process.env.TEST_PAYMENTS === "true" : !isProd,
   /** Gets client requests (new page, plan questions). Empty = only saved in the dashboard. */
   supportEmail: process.env.SUPPORT_EMAIL ?? "",
+  /** Anyone can create an account. Off: only people with an open invite (or an existing account) get in. Default on in dev, off in production. */
+  publicSignup: process.env.PUBLIC_SIGNUP ? process.env.PUBLIC_SIGNUP === "true" : !isProd,
 
   mail: {
     smtpHost: process.env.SMTP_HOST ?? "",

@@ -93,6 +93,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 
 export const authApi = {
+  options: () => raw<{ signup: boolean; google: boolean }>("/auth/options", {}, false),
   login: (email: string, password: string) => raw<AuthResponse>("/auth/login", post({ email, password }), false),
   register: (email: string, password: string, name?: string) =>
     raw<AuthResponse>("/auth/register", post({ email, password, name }), false),

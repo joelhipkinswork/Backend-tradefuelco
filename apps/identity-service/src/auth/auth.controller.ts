@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Post, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { CurrentUser, JwtAuthGuard } from "@tradefuel/shared-auth";
 import type { RequestUser } from "@tradefuel/shared-types";
@@ -18,6 +18,12 @@ import {
 @Controller("auth")
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
+
+  /** Whether sign-up is open and Google sign-in is set up, for the sign-in screens. */
+  @Get("options")
+  options() {
+    return this.auth.options();
+  }
 
   /** Create an email/password account. Returns the user and a token pair. */
   @Post("register")
