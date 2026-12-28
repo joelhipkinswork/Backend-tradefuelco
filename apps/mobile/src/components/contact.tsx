@@ -11,7 +11,7 @@ export function ContactButtons({ phone, email }: { phone?: string; email?: strin
   if (!phone && !email) return null;
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>
-      {!!phone && <Button small title="Call" icon="call" onPress={() => open(`tel:${digits(phone)}`)} style={{ flex: 1 }} />}
+      {!!phone && <Button small variant="brand" title="Call" icon="call" onPress={() => open(`tel:${digits(phone)}`)} style={{ flex: 1 }} />}
       {!!phone && <Button small title="Text" icon="chatbubble" variant="dark" onPress={() => open(`sms:${digits(phone)}`)} style={{ flex: 1 }} />}
       {!!email && <Button small title="Email" icon="mail" variant="outline" onPress={() => open(`mailto:${email}`)} style={{ flex: 1 }} />}
     </View>

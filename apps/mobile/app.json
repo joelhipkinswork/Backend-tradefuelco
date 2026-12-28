@@ -35,7 +35,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Pick job photos to add to your jobs.",
-          "cameraPermission": "Take job photos to add to your jobs."
+          "cameraPermission": "Take job photos to add to your jobs.",
+          "microphonePermission": false
         }
       ],
       [
@@ -48,6 +49,12 @@
         }
       ]
     ],
-    "scheme": "tradefuel"
+    "scheme": "tradefuel",
+    "extra": {
+      "eas": {
+        "projectId": "54de6d08-e69a-4c6d-8b6e-0433f995fe23"
+      }
+    },
+    "owner": "joel-hipkins"
   }
 }

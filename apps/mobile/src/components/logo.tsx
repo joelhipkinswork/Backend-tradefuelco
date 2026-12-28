@@ -16,7 +16,7 @@ export function Logo({ light }: { light?: boolean }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }} accessibilityLabel="Trade Fuel">
       <Mark />
-      <T weight="black" size={20} tone={light ? "white" : undefined} style={{ letterSpacing: -0.4 }}>Trade Fuel</T>
+      <T weight="wideBlack" size={19} tone={light ? "white" : undefined} style={{ letterSpacing: -0.4 }}>Trade Fuel</T>
     </View>
   );
 }

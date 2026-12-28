@@ -31,7 +31,7 @@ function Gate() {
         headerStyle: { backgroundColor: color.cream },
         headerShadowVisible: false,
         headerTintColor: color.ink,
-        headerTitleStyle: { fontFamily: font.bold },
+        headerTitleStyle: { fontFamily: font.wide, fontSize: 17 },
         headerBackButtonDisplayMode: "minimal",
         contentStyle: { backgroundColor: color.cream },
       }}

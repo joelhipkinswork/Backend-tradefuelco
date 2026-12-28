@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 import { Button, Input, T } from "@/components/ui";
 import { authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { color } from "@/lib/theme";
+import { color, radius } from "@/lib/theme";
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -41,17 +41,17 @@ export default function Login() {
         <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 24, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled">
           <View style={{ gap: 18, paddingTop: 24 }}>
             <Logo light />
-            <T weight="black" size={36} tone="white" style={{ letterSpacing: -1, lineHeight: 40, marginTop: 24 }}>
+            <T weight="wideBlack" size={32} tone="white" style={{ letterSpacing: -1, lineHeight: 38, marginTop: 24 }}>
               Your jobs, leads and customers. In your pocket.
             </T>
             <T size={16} style={{ color: "#B9BCC2" }}>Sign in with the account Trade Fuel set up for you.</T>
           </View>
-          <View style={{ backgroundColor: color.cream, borderRadius: 20, padding: 20, gap: 14, marginTop: 32 }}>
+          <View style={{ backgroundColor: color.cream, borderRadius: radius.card, borderTopRightRadius: radius.brandCorner, padding: 20, gap: 14, marginTop: 32 }}>
             <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address"
               textContentType="username" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
             <Input ref={passwordRef} label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password"
               textContentType="password" returnKeyType="go" onSubmitEditing={submit} />
-            <Button title="Sign in" loading={busy} disabled={!email.trim() || !password} onPress={submit} />
+            <Button variant="brand" title="Sign in" loading={busy} disabled={!email.trim() || !password} onPress={submit} />
             <Pressable onPress={forgot} hitSlop={8} style={{ alignSelf: "center", padding: 4 }}>
               <T weight="semibold" size={14} tone="fuel">Forgot password?</T>
             </Pressable>

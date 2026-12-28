@@ -57,7 +57,7 @@ export default function JobScreen() {
       <Page>
         <Card>
           <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-            <T weight="black" size={22} style={{ flex: 1 }}>{job.title}</T>
+            <T weight="wideBlack" size={21} style={{ flex: 1, letterSpacing: -0.4 }}>{job.title}</T>
             <Chip label={job.stage} tone={stageTone[job.stage]} />
           </View>
           <T tone="muted">{job.service}{job.value ? ` · ${money(job.value)}` : ""}{job.urgent ? " · Urgent" : ""}</T>
@@ -94,7 +94,7 @@ export default function JobScreen() {
               )}
             </View>
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <Button small title="Take photo" icon="camera" onPress={() => addPhotos("camera")} disabled={uploading} style={{ flex: 1 }} />
+              <Button small variant="brand" title="Take photo" icon="camera" onPress={() => addPhotos("camera")} disabled={uploading} style={{ flex: 1 }} />
               <Button small title="From library" icon="images" variant="outline" onPress={() => addPhotos("library")} disabled={uploading} style={{ flex: 1 }} />
             </View>
           </Card>

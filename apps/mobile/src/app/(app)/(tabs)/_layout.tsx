@@ -18,11 +18,12 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: color.fuelText,
-        tabBarInactiveTintColor: color.muted,
-        tabBarStyle: { backgroundColor: color.card, borderTopColor: color.line },
-        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 },
-        tabBarBadgeStyle: { backgroundColor: color.fuel, fontFamily: font.bold, fontSize: 11 },
+        // Dark bar like the dashboard sidebar: orange for the open tab, orange badges with ink numbers.
+        tabBarActiveTintColor: color.fuel,
+        tabBarInactiveTintColor: color.chromeMuted,
+        tabBarStyle: { backgroundColor: color.chrome, borderTopColor: color.chromeLine },
+        tabBarLabelStyle: { fontFamily: font.medium, fontSize: 11 },
+        tabBarBadgeStyle: { backgroundColor: color.fuel, color: color.ink, fontFamily: font.semibold, fontSize: 11 },
         sceneStyle: { backgroundColor: color.cream },
       }}
     >

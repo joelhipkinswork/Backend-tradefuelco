@@ -3,18 +3,25 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Mark } from "@/components/logo";
-import { Card, Chip, Empty, Page, Row, Section, T, type IconName } from "@/components/ui";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { Card, Chip, Empty, H1, Page, Row, Section, T, type IconName } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { docTotal, firstName, isToday, money, when } from "@/lib/format";
 import { color, radius } from "@/lib/theme";
 import { useWorkspace, useWs } from "@/lib/workspace";
 
+/** Like the dashboard's StatCard: label and icon tile on top, the number below. */
 function Stat({ icon, value, label, onPress }: { icon: IconName; value: string; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.7 : 1 })}>
-      <View style={{ backgroundColor: color.card, borderRadius: radius.md, borderWidth: 1, borderColor: color.line, padding: 14, gap: 2 }}>
-        <T weight="black" size={24}>{value}</T>
-        <T size={12} tone="muted" numberOfLines={1}>{label}</T>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.7 : 1 })}>
+      <View style={{ backgroundColor: color.card, borderRadius: radius.card, borderWidth: 1, borderColor: color.line, padding: 12, gap: 8 }}>
+        <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: color.surface2, alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name={icon} size={15} color={color.muted} />
+        </View>
+        <View>
+          <T weight="bold" size={20} numberOfLines={1} adjustsFontSizeToFit style={{ letterSpacing: -0.4, fontVariant: ["tabular-nums"] }}>{value}</T>
+          <T size={12} tone="muted" weight="medium" numberOfLines={1}>{label}</T>
+        </View>
       </View>
     </Pressable>
   );
@@ -42,8 +49,9 @@ export default function Today() {
       <Page refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await reload(); setRefreshing(false); }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <View style={{ flex: 1 }}>
-            <T size={14} tone="muted" numberOfLines={1}>{ws.company.name}</T>
-            <T weight="black" size={26} style={{ letterSpacing: -0.5 }}>{hello}, {firstName(user?.name)}</T>
+            <T size={12} weight="semibold" tone="fuel" numberOfLines={1} style={{ textTransform: "uppercase", letterSpacing: 0.8 }}>{ws.company.name}</T>
+            <T weight="medium" size={14} tone="muted">{hello},</T>
+            <H1 size={28}>{firstName(user?.name)}</H1>
           </View>
           <Mark size={34} />
         </View>

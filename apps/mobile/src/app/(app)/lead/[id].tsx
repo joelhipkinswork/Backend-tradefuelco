@@ -31,7 +31,7 @@ export default function LeadScreen() {
       <Page>
         <Card>
           <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-            <T weight="black" size={22} style={{ flex: 1 }}>{lead.name}</T>
+            <T weight="wideBlack" size={21} style={{ flex: 1, letterSpacing: -0.4 }}>{lead.name}</T>
             <Chip label={lead.status} tone={leadTone[lead.status]} />
           </View>
           <T tone="muted">{lead.service}{lead.city ? ` · ${lead.city}` : ""}</T>

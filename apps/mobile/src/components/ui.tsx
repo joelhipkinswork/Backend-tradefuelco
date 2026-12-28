@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -27,8 +27,9 @@ export function T({ style, weight = "regular", size = 15, tone, ...p }: TextProp
   return <Text {...p} style={[{ fontFamily: font[weight], fontSize: size, color: c, lineHeight: Math.round(size * 1.35) }, style]} />;
 }
 
-export function H1({ children }: { children: React.ReactNode }) {
-  return <T weight="black" size={28} style={{ letterSpacing: -0.5 }}>{children}</T>;
+/** Page heading in the site's wide cut. */
+export function H1({ children, size = 26 }: { children: React.ReactNode; size?: number }) {
+  return <T weight="wideBlack" size={size} style={{ letterSpacing: -0.6 }}>{children}</T>;
 }
 
 /** Scrolling page with pull to refresh. */
@@ -59,13 +60,14 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
 type ButtonProps = Omit<PressableProps, "children"> & {
   title: string;
   icon?: IconName;
-  variant?: "primary" | "dark" | "outline" | "ghost";
+  /** primary = ink (main action, as on the site), brand = fuel orange with ink text, dark = ink (same as primary). */
+  variant?: "primary" | "brand" | "dark" | "secondary" | "outline" | "ghost";
   loading?: boolean;
   small?: boolean;
 };
 
 export function Button({ title, icon, variant = "primary", loading, small, disabled, onPress, style, ...p }: ButtonProps) {
-  const bg = variant === "primary" ? color.fuel : variant === "dark" ? color.ink : "transparent";
+  const bg = { primary: color.ink, dark: color.ink, brand: color.fuel, secondary: color.surface2, outline: color.card, ghost: "transparent" }[variant];
   const fg = variant === "primary" || variant === "dark" ? "#fff" : color.ink;
   return (
     <Pressable
@@ -80,7 +82,7 @@ export function Button({ title, icon, variant = "primary", loading, small, disab
         styles.button,
         small && { height: 36, paddingHorizontal: 14 },
         { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 },
-        variant === "outline" && { borderWidth: 1.5, borderColor: color.line, backgroundColor: color.card },
+        variant === "outline" && { borderWidth: 1, borderColor: color.line },
         style as ViewStyle,
       ]}
     >
@@ -89,53 +91,67 @@ export function Button({ title, icon, variant = "primary", loading, small, disab
       ) : (
         <>
           {icon && <Ionicons name={icon} size={small ? 16 : 18} color={fg} />}
-          <T weight="bold" size={small ? 13 : 15} style={{ color: fg }}>{title}</T>
+          <T weight="semibold" size={small ? 13 : 15} style={{ color: fg }}>{title}</T>
         </>
       )}
     </Pressable>
   );
 }
 
-export const Input = forwardRef<TextInputInstance, TextInputProps & { label?: string }>(function Input({ label, style, ...p }, ref) {
+export const Input = forwardRef<TextInputInstance, TextInputProps & { label?: string }>(function Input({ label, style, onFocus, onBlur, ...p }, ref) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      {label && <T weight="semibold" size={13}>{label}</T>}
-      <TextInput ref={ref} placeholderTextColor={color.muted} {...p} style={[styles.input, p.multiline && { height: undefined, minHeight: 90, paddingTop: 12, textAlignVertical: "top" }, style]} />
+      {label && <T weight="medium" size={13}>{label}</T>}
+      <TextInput
+        ref={ref}
+        placeholderTextColor={color.muted}
+        {...p}
+        onFocus={(e) => { setFocused(true); onFocus?.(e); }}
+        onBlur={(e) => { setFocused(false); onBlur?.(e); }}
+        style={[styles.input, focused && styles.inputFocus, p.multiline && { height: undefined, minHeight: 90, paddingTop: 12, textAlignVertical: "top" }, style]}
+      />
     </View>
   );
 });
 
+/** Same tones as the dashboard's Badge: soft fill, coloured text, a dot. */
 const TONES = {
-  gray: [color.line, color.ink],
+  gray: [color.surface2, color.muted],
   green: [color.greenBg, color.green],
   amber: [color.amberBg, color.amber],
   red: [color.redBg, color.red],
   blue: [color.blueBg, color.blue],
-  fuel: ["#FFE6D9", color.fuelText],
+  fuel: [color.fuelSoft, color.fuelText],
 } as const;
 export type Tone = keyof typeof TONES;
 
 export function Chip({ label, tone = "gray" }: { label: string; tone?: Tone }) {
   const [bg, fg] = TONES[tone];
   return (
-    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: "flex-start" }}>
-      <T weight="semibold" size={12} style={{ color: fg }}>{label}</T>
+    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5 }}>
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
+      <T weight="medium" size={12} style={{ color: fg }}>{label}</T>
     </View>
   );
 }
 
-/** Horizontal pills for picking one value (status, stage, filter). */
+/** Segmented control like the dashboard's tabs: a soft track, the chosen one on a white pill. Scrolls if wide. */
 export function Segments<V extends string>({ options, value, onChange, counts }: { options: readonly V[]; value: V; onChange: (v: V) => void; counts?: Partial<Record<V, number>> }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.track}>
       {options.map((o) => {
         const on = o === value;
+        const n = counts?.[o];
         return (
           <Pressable key={o} onPress={() => onChange(o)} accessibilityRole="button" accessibilityState={{ selected: on }}
-            style={{ paddingHorizontal: 14, height: 34, borderRadius: radius.pill, justifyContent: "center", backgroundColor: on ? color.ink : color.card, borderWidth: 1, borderColor: on ? color.ink : color.line }}>
-            <T weight="semibold" size={13} style={{ color: on ? "#fff" : color.ink }}>
-              {o}{counts?.[o] !== undefined ? ` ${counts[o]}` : ""}
-            </T>
+            style={[styles.segment, on && styles.segmentOn]}>
+            <T weight={on ? "semibold" : "medium"} size={13} style={{ color: on ? color.ink : color.muted }}>{o}</T>
+            {n !== undefined && (
+              <View style={{ backgroundColor: on ? color.fuel : color.card, borderRadius: radius.pill, minWidth: 20, paddingHorizontal: 6, alignItems: "center" }}>
+                <T weight="semibold" size={11} style={{ color: color.ink, lineHeight: 18 }}>{n}</T>
+              </View>
+            )}
           </Pressable>
         );
       })}
@@ -164,7 +180,7 @@ export function Row({ icon, title, sub, right, onPress }: { icon?: IconName; tit
 export function Empty({ icon, title, text }: { icon: IconName; title: string; text?: string }) {
   return (
     <View style={{ alignItems: "center", paddingVertical: 48, paddingHorizontal: 24, gap: 8 }}>
-      <View style={[styles.rowIcon, { width: 52, height: 52, borderRadius: 26 }]}>
+      <View style={[styles.rowIcon, { width: 52, height: 52, borderRadius: 16 }]}>
         <Ionicons name={icon} size={24} color={color.ink} />
       </View>
       <T weight="bold" size={17}>{title}</T>
@@ -177,7 +193,7 @@ export function Section({ title, action, children }: { title: string; action?: R
   return (
     <View style={{ gap: space.sm, marginTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <T weight="bold" size={13} tone="muted" style={{ textTransform: "uppercase", letterSpacing: 0.6 }}>{title}</T>
+        <T weight="semibold" size={12} tone="muted" style={{ textTransform: "uppercase", letterSpacing: 0.8 }}>{title}</T>
         {action}
       </View>
       {children}
@@ -194,11 +210,15 @@ export function Loading() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: color.card, borderRadius: radius.md, padding: space.lg, gap: space.sm, borderWidth: 1, borderColor: color.line },
+  card: { backgroundColor: color.card, borderRadius: radius.card, padding: space.lg, gap: space.sm, borderWidth: 1, borderColor: color.line },
   button: { height: 48, borderRadius: radius.pill, paddingHorizontal: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  input: { height: 48, borderRadius: radius.sm, borderWidth: 1.5, borderColor: color.line, backgroundColor: color.card, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16, color: color.ink },
+  input: { height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: color.line, backgroundColor: color.card, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16, color: color.ink },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: 10 },
-  rowIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: color.cream, alignItems: "center", justifyContent: "center" },
+  inputFocus: { borderColor: color.fuel },
+  rowIcon: { width: 38, height: 38, borderRadius: radius.md, backgroundColor: color.surface2, alignItems: "center", justifyContent: "center" },
+  track: { backgroundColor: color.surface2, borderRadius: radius.pill, padding: 3, gap: 2 },
+  segment: { height: 34, paddingHorizontal: 14, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: 6 },
+  segmentOn: { backgroundColor: color.card, shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
 });
 
 /** Title row for a tab screen. */
@@ -227,5 +247,15 @@ export function Search({ value, onChangeText, placeholder }: { value: string; on
         </Pressable>
       )}
     </View>
+  );
+}
+
+/** The site's orange card with the cut top-right corner (dashboard sidebar "Questions? Call Joel"). */
+export function BrandCard({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined}
+      style={({ pressed }) => [{ backgroundColor: color.fuel, borderRadius: radius.card, borderTopRightRadius: radius.brandCorner, padding: space.lg, gap: 4, opacity: pressed ? 0.85 : 1 }, style]}>
+      {children}
+    </Pressable>
   );
 }

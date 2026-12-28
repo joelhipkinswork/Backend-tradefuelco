@@ -32,7 +32,15 @@ function Screens() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Archivo_400Regular, Archivo_500Medium, Archivo_600SemiBold, Archivo_700Bold, Archivo_800ExtraBold });
+  const [fontsLoaded] = useFonts({
+    Archivo_400Regular,
+    Archivo_500Medium,
+    Archivo_600SemiBold,
+    Archivo_700Bold,
+    Archivo_800ExtraBold,
+    ArchivoSemiExpanded_700Bold: require("../../assets/fonts/ArchivoSemiExpanded-Bold.ttf"),
+    ArchivoSemiExpanded_800ExtraBold: require("../../assets/fonts/ArchivoSemiExpanded-ExtraBold.ttf"),
+  });
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />

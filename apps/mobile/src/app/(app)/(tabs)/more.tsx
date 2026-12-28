@@ -2,7 +2,8 @@ import Constants from "expo-constants";
 import { router } from "expo-router";
 import { Alert, Linking, Platform, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, Card, Page, Row, Section, TabTitle, T } from "@/components/ui";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { BrandCard, Button, Card, Page, Row, Section, TabTitle, T } from "@/components/ui";
 import { isTeam, useAuth } from "@/lib/auth";
 import { docTotal, money } from "@/lib/format";
 import { color } from "@/lib/theme";
@@ -42,6 +43,15 @@ export default function More() {
             <Row icon="desktop-outline" title="Full dashboard" sub="Marketing, reports, settings and more" onPress={() => Linking.openURL("https://app.tradefuelco.com")} />
           </Card>
         </Section>
+
+        <BrandCard onPress={() => Linking.openURL("tel:+19146706978")}>
+          <T weight="bold" size={15}>Questions? Call Joel</T>
+          <T size={13}>The person who runs your ads.</T>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }}>
+            <Ionicons name="call" size={16} color={color.ink} />
+            <T weight="bold" size={15}>914-670-6978</T>
+          </View>
+        </BrandCard>
 
         <Section title="Account">
           <Card style={{ paddingVertical: 4 }}>
