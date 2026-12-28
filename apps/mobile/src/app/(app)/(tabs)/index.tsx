@@ -7,11 +7,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Card, Chip, Empty, H1, Page, Row, Section, T, type IconName } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { docTotal, firstName, isToday, money, when } from "@/lib/format";
-import { color, radius } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
+import { radius } from "@/lib/theme";
 import { useWorkspace, useWs } from "@/lib/workspace";
 
 /** Like the dashboard's StatCard: label and icon tile on top, the number below. */
 function Stat({ icon, value, label, onPress }: { icon: IconName; value: string; label: string; onPress: () => void }) {
+  const color = useColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.7 : 1 })}>
       <View style={{ backgroundColor: color.card, borderRadius: radius.card, borderWidth: 1, borderColor: color.line, padding: 12, gap: 8 }}>
@@ -28,6 +30,7 @@ function Stat({ icon, value, label, onPress }: { icon: IconName; value: string; 
 }
 
 export default function Today() {
+  const color = useColors();
   const ws = useWs();
   const { reload } = useWorkspace();
   const { user } = useAuth();

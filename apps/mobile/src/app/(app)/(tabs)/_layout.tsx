@@ -2,7 +2,8 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import type { ColorValue } from "react-native";
 import type { IconName } from "@/components/ui";
-import { color, font } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
+import { font } from "@/lib/theme";
 import { useWs } from "@/lib/workspace";
 
 const icon = (name: IconName, active: IconName) =>
@@ -11,6 +12,7 @@ const icon = (name: IconName, active: IconName) =>
   };
 
 export default function TabsLayout() {
+  const color = useColors();
   const ws = useWs();
   const newLeads = ws.leads.filter((l) => l.status === "New").length;
   const unread = ws.threads.filter((t) => t.unread && !t.spam).length;
@@ -23,7 +25,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: color.chromeMuted,
         tabBarStyle: { backgroundColor: color.chrome, borderTopColor: color.chromeLine },
         tabBarLabelStyle: { fontFamily: font.medium, fontSize: 11 },
-        tabBarBadgeStyle: { backgroundColor: color.fuel, color: color.ink, fontFamily: font.semibold, fontSize: 11 },
+        tabBarBadgeStyle: { backgroundColor: color.fuel, color: color.onFuel, fontFamily: font.semibold, fontSize: 11 },
         sceneStyle: { backgroundColor: color.cream },
       }}
     >

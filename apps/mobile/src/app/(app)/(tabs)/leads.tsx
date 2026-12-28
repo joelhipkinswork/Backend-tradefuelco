@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Chip, Empty, Page, Row, Search, Segments, TabTitle, T } from "@/components/ui";
 import { ago, money } from "@/lib/format";
-import { color } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
 import { leadTone } from "@/lib/tones";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
@@ -15,6 +15,7 @@ const FILTERS: readonly Filter[] = ["Open", ...LEAD_STATUSES, "All"];
 const OPEN: LeadStatus[] = ["New", "Contacted", "Qualified"];
 
 export default function Leads() {
+  const color = useColors();
   const ws = useWs();
   const refresh = useRefresh();
   const [filter, setFilter] = useState<Filter>("Open");

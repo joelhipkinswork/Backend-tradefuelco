@@ -3,13 +3,17 @@ import { router } from "expo-router";
 import { Alert, Linking, Platform, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { BrandCard, Button, Card, Page, Row, Section, TabTitle, T } from "@/components/ui";
+import { BrandCard, Button, Card, Page, Row, Section, Segments, TabTitle, T } from "@/components/ui";
 import { isTeam, useAuth } from "@/lib/auth";
 import { docTotal, money } from "@/lib/format";
-import { color } from "@/lib/theme";
+import { APPEARANCE_MODES, useAppearance, useColors } from "@/lib/appearance";
 import { useWorkspace, useWs } from "@/lib/workspace";
 
+const THEME_LABELS = ["System", "Light", "Dark"] as const;
+
 export default function More() {
+  const color = useColors();
+  const { mode, setMode } = useAppearance();
   const ws = useWs();
   const { companies } = useWorkspace();
   const { user, signOut } = useAuth();
@@ -45,13 +49,20 @@ export default function More() {
         </Section>
 
         <BrandCard onPress={() => Linking.openURL("tel:+19146706978")}>
-          <T weight="bold" size={15}>Questions? Call Joel</T>
-          <T size={13}>The person who runs your ads.</T>
+          <T weight="bold" size={15} tone="onFuel">Questions? Call Joel</T>
+          <T size={13} tone="onFuel">The person who runs your ads.</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }}>
-            <Ionicons name="call" size={16} color={color.ink} />
-            <T weight="bold" size={15}>914-670-6978</T>
+            <Ionicons name="call" size={16} color={color.onFuel} />
+            <T weight="bold" size={15} tone="onFuel">914-670-6978</T>
           </View>
         </BrandCard>
+
+        <Section title="Appearance">
+          <Card>
+            <Segments options={THEME_LABELS} value={THEME_LABELS[APPEARANCE_MODES.indexOf(mode)]} onChange={(l) => setMode(APPEARANCE_MODES[THEME_LABELS.indexOf(l)])} />
+            <T size={13} tone="muted">{mode === "system" ? "Follows your phone's light or dark setting." : `Always ${mode}, whatever your phone is set to.`}</T>
+          </Card>
+        </Section>
 
         <Section title="Account">
           <Card style={{ paddingVertical: 4 }}>

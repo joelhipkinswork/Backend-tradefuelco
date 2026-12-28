@@ -18,12 +18,15 @@ import {
   type TextProps,
   type ViewStyle,
 } from "react-native";
-import { color, font, radius, space } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
+import { font, radius, space, type Palette } from "@/lib/theme";
 
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
-export function T({ style, weight = "regular", size = 15, tone, ...p }: TextProps & { weight?: keyof typeof font; size?: number; tone?: "muted" | "fuel" | "white" }) {
-  const c = tone === "muted" ? color.muted : tone === "fuel" ? color.fuelText : tone === "white" ? "#fff" : color.ink;
+/** Text. tone: muted grey, fuel orange, white (on dark chrome), onFuel (ink on an orange fill, both modes). */
+export function T({ style, weight = "regular", size = 15, tone, ...p }: TextProps & { weight?: keyof typeof font; size?: number; tone?: "muted" | "fuel" | "white" | "onFuel" }) {
+  const color = useColors();
+  const c = tone === "muted" ? color.muted : tone === "fuel" ? color.fuelText : tone === "white" ? "#fff" : tone === "onFuel" ? color.onFuel : color.ink;
   return <Text {...p} style={[{ fontFamily: font[weight], fontSize: size, color: c, lineHeight: Math.round(size * 1.35) }, style]} />;
 }
 
@@ -34,6 +37,7 @@ export function H1({ children, size = 26 }: { children: React.ReactNode; size?: 
 
 /** Scrolling page with pull to refresh. */
 export function Page({ onRefresh, refreshing = false, children, ...p }: ScrollViewProps & { onRefresh?: () => void; refreshing?: boolean }) {
+  const color = useColors();
   return (
     <ScrollView
       {...p}
@@ -48,6 +52,7 @@ export function Page({ onRefresh, refreshing = false, children, ...p }: ScrollVi
 }
 
 export function Card({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
+  const styles = useStyles();
   const body = <View style={[styles.card, style]}>{children}</View>;
   if (!onPress) return body;
   return (
@@ -60,15 +65,17 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
 type ButtonProps = Omit<PressableProps, "children"> & {
   title: string;
   icon?: IconName;
-  /** primary = ink (main action, as on the site), brand = fuel orange with ink text, dark = ink (same as primary). */
+  /** primary = main action (ink; orange in dark mode), brand = orange with ink text, dark = strongest contrast with the page. */
   variant?: "primary" | "brand" | "dark" | "secondary" | "outline" | "ghost";
   loading?: boolean;
   small?: boolean;
 };
 
 export function Button({ title, icon, variant = "primary", loading, small, disabled, onPress, style, ...p }: ButtonProps) {
-  const bg = { primary: color.ink, dark: color.ink, brand: color.fuel, secondary: color.surface2, outline: color.card, ghost: "transparent" }[variant];
-  const fg = variant === "primary" || variant === "dark" ? "#fff" : color.ink;
+  const color = useColors();
+  const styles = useStyles();
+  const bg = { primary: color.primary, dark: color.strong, brand: color.fuel, secondary: color.surface2, outline: color.card, ghost: "transparent" }[variant];
+  const fg = { primary: color.primaryFg, dark: color.strongFg, brand: color.onFuel, secondary: color.ink, outline: color.ink, ghost: color.ink }[variant];
   return (
     <Pressable
       {...p}
@@ -99,6 +106,8 @@ export function Button({ title, icon, variant = "primary", loading, small, disab
 }
 
 export const Input = forwardRef<TextInputInstance, TextInputProps & { label?: string }>(function Input({ label, style, onFocus, onBlur, ...p }, ref) {
+  const color = useColors();
+  const styles = useStyles();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
@@ -116,18 +125,19 @@ export const Input = forwardRef<TextInputInstance, TextInputProps & { label?: st
 });
 
 /** Same tones as the dashboard's Badge: soft fill, coloured text, a dot. */
-const TONES = {
+const tones = (color: Palette) => ({
   gray: [color.surface2, color.muted],
   green: [color.greenBg, color.green],
   amber: [color.amberBg, color.amber],
   red: [color.redBg, color.red],
   blue: [color.blueBg, color.blue],
   fuel: [color.fuelSoft, color.fuelText],
-} as const;
-export type Tone = keyof typeof TONES;
+});
+export type Tone = keyof ReturnType<typeof tones>;
 
 export function Chip({ label, tone = "gray" }: { label: string; tone?: Tone }) {
-  const [bg, fg] = TONES[tone];
+  const color = useColors();
+  const [bg, fg] = tones(color)[tone];
   return (
     <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5 }}>
       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
@@ -138,6 +148,8 @@ export function Chip({ label, tone = "gray" }: { label: string; tone?: Tone }) {
 
 /** Segmented control like the dashboard's tabs: a soft track, the chosen one on a white pill. Scrolls if wide. */
 export function Segments<V extends string>({ options, value, onChange, counts }: { options: readonly V[]; value: V; onChange: (v: V) => void; counts?: Partial<Record<V, number>> }) {
+  const color = useColors();
+  const styles = useStyles();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.track}>
       {options.map((o) => {
@@ -149,7 +161,7 @@ export function Segments<V extends string>({ options, value, onChange, counts }:
             <T weight={on ? "semibold" : "medium"} size={13} style={{ color: on ? color.ink : color.muted }}>{o}</T>
             {n !== undefined && (
               <View style={{ backgroundColor: on ? color.fuel : color.card, borderRadius: radius.pill, minWidth: 20, paddingHorizontal: 6, alignItems: "center" }}>
-                <T weight="semibold" size={11} style={{ color: color.ink, lineHeight: 18 }}>{n}</T>
+                <T weight="semibold" size={11} style={{ color: on ? color.onFuel : color.ink, lineHeight: 18 }}>{n}</T>
               </View>
             )}
           </Pressable>
@@ -160,6 +172,8 @@ export function Segments<V extends string>({ options, value, onChange, counts }:
 }
 
 export function Row({ icon, title, sub, right, onPress }: { icon?: IconName; title: string; sub?: string; right?: React.ReactNode; onPress?: () => void }) {
+  const color = useColors();
+  const styles = useStyles();
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]} accessibilityRole={onPress ? "button" : undefined}>
       {icon && (
@@ -178,6 +192,8 @@ export function Row({ icon, title, sub, right, onPress }: { icon?: IconName; tit
 }
 
 export function Empty({ icon, title, text }: { icon: IconName; title: string; text?: string }) {
+  const color = useColors();
+  const styles = useStyles();
   return (
     <View style={{ alignItems: "center", paddingVertical: 48, paddingHorizontal: 24, gap: 8 }}>
       <View style={[styles.rowIcon, { width: 52, height: 52, borderRadius: 16 }]}>
@@ -202,6 +218,7 @@ export function Section({ title, action, children }: { title: string; action?: R
 }
 
 export function Loading() {
+  const color = useColors();
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: color.cream }}>
       <ActivityIndicator color={color.fuel} size="large" />
@@ -209,7 +226,16 @@ export function Loading() {
   );
 }
 
-const styles = StyleSheet.create({
+const cache = new WeakMap<Palette, ReturnType<typeof makeStyles>>();
+/** Styles for the current palette, built once per palette. */
+function useStyles() {
+  const color = useColors();
+  let s = cache.get(color);
+  if (!s) cache.set(color, (s = makeStyles(color)));
+  return s;
+}
+
+const makeStyles = (color: Palette) => StyleSheet.create({
   card: { backgroundColor: color.card, borderRadius: radius.card, padding: space.lg, gap: space.sm, borderWidth: 1, borderColor: color.line },
   button: { height: 48, borderRadius: radius.pill, paddingHorizontal: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   input: { height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: color.line, backgroundColor: color.card, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16, color: color.ink },
@@ -236,6 +262,8 @@ export function TabTitle({ title, sub, right }: { title: string; sub?: string; r
 
 /** Search box. */
 export function Search({ value, onChangeText, placeholder }: { value: string; onChangeText: (v: string) => void; placeholder: string }) {
+  const color = useColors();
+  const styles = useStyles();
   return (
     <View style={[styles.input, { flexDirection: "row", alignItems: "center", gap: 8, height: 44 }]}>
       <Ionicons name="search" size={18} color={color.muted} />
@@ -252,6 +280,7 @@ export function Search({ value, onChangeText, placeholder }: { value: string; on
 
 /** The site's orange card with the cut top-right corner (dashboard sidebar "Questions? Call Joel"). */
 export function BrandCard({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
+  const color = useColors();
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined}
       style={({ pressed }) => [{ backgroundColor: color.fuel, borderRadius: radius.card, borderTopRightRadius: radius.brandCorner, padding: space.lg, gap: 4, opacity: pressed ? 0.85 : 1 }, style]}>

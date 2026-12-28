@@ -7,10 +7,12 @@ import { ContactButtons } from "@/components/contact";
 import { Empty, T } from "@/components/ui";
 import { crm } from "@/lib/api";
 import { ago } from "@/lib/format";
-import { color, font, radius } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
+import { font, radius } from "@/lib/theme";
 import { useWorkspace, useWs } from "@/lib/workspace";
 
 export default function ThreadScreen() {
+  const color = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const ws = useWs();
   const { run } = useWorkspace();
@@ -48,8 +50,8 @@ export default function ThreadScreen() {
               const mine = m.from !== "customer";
               return (
                 <View key={m.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", gap: 2 }}>
-                  <View style={{ backgroundColor: mine ? (m.from === "assistant" ? "#3A3F47" : color.ink) : color.card, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, borderWidth: mine ? 0 : 1, borderColor: color.line }}>
-                    <T style={{ color: mine ? "#fff" : color.ink }}>{m.text}</T>
+                  <View style={{ backgroundColor: mine ? (m.from === "assistant" ? "#3A3F47" : color.strong) : color.card, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, borderWidth: mine ? 0 : 1, borderColor: color.line }}>
+                    <T style={{ color: !mine ? color.ink : m.from === "assistant" ? "#FFFFFF" : color.strongFg }}>{m.text}</T>
                   </View>
                   <T size={11} tone="muted" style={{ alignSelf: mine ? "flex-end" : "flex-start" }}>
                     {m.from === "assistant" ? "Auto-reply · " : ""}{ago(m.at)}
@@ -70,7 +72,7 @@ export default function ThreadScreen() {
             />
             <Pressable onPress={send} disabled={!text.trim() || sending} accessibilityRole="button" accessibilityLabel="Send"
               style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color.fuel, alignItems: "center", justifyContent: "center", opacity: !text.trim() || sending ? 0.45 : 1 }}>
-              <Ionicons name="arrow-up" size={22} color="#fff" />
+              <Ionicons name="arrow-up" size={22} color={color.onFuel} />
             </Pressable>
           </View>
           <T size={11} tone="muted" style={{ textAlign: "center", paddingBottom: 6, backgroundColor: color.card }}>

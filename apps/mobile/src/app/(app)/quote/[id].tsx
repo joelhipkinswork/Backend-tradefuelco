@@ -6,7 +6,7 @@ import { Button, Card, Empty, Input, Page, Section, T } from "@/components/ui";
 import { crm } from "@/lib/api";
 import { money } from "@/lib/format";
 import { sentMessage } from "@/lib/sent";
-import { color } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
 import { total, type LineItem, type SendResult } from "@/lib/types";
 import { useWorkspace, useWs } from "@/lib/workspace";
 
@@ -26,6 +26,7 @@ const blank = (): Draft => ({ id: uid(), description: "", qty: "1", price: "" })
  * Sent quotes can't be changed here; the dashboard shows their full history.
  */
 export default function QuoteScreen() {
+  const color = useColors();
   const { id, jobId } = useLocalSearchParams<{ id: string; jobId?: string }>();
   const ws = useWs();
   const { run } = useWorkspace();

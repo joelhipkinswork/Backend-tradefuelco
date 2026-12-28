@@ -1,3 +1,4 @@
+import { StatusBar } from "expo-status-bar";
 import { useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type TextInputInstance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -5,9 +6,11 @@ import { Logo } from "@/components/logo";
 import { Button, Input, T } from "@/components/ui";
 import { authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { color, radius } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
+import { radius } from "@/lib/theme";
 
 export default function Login() {
+  const color = useColors();
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,7 +39,8 @@ export default function Login() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: color.ink }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: color.chrome }}>
+      <StatusBar style="light" />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 24, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled">
           <View style={{ gap: 18, paddingTop: 24 }}>
@@ -44,7 +48,7 @@ export default function Login() {
             <T weight="wideBlack" size={32} tone="white" style={{ letterSpacing: -1, lineHeight: 38, marginTop: 24 }}>
               Your jobs, leads and customers. In your pocket.
             </T>
-            <T size={16} style={{ color: "#B9BCC2" }}>Sign in with the account Trade Fuel set up for you.</T>
+            <T size={16} style={{ color: color.chromeMuted }}>Sign in with the account Trade Fuel set up for you.</T>
           </View>
           <View style={{ backgroundColor: color.cream, borderRadius: radius.card, borderTopRightRadius: radius.brandCorner, padding: 20, gap: 14, marginTop: 32 }}>
             <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address"

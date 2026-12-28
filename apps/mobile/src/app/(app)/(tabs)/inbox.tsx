@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Chip, Empty, Page, Row, Segments, TabTitle, T } from "@/components/ui";
 import { ago } from "@/lib/format";
-import { color } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
 import { useRefresh } from "@/lib/useRefresh";
 import { useWs } from "@/lib/workspace";
 
@@ -12,6 +12,7 @@ const FILTERS = ["All", "Unread", "Spam"] as const;
 type Filter = (typeof FILTERS)[number];
 
 export default function Inbox() {
+  const color = useColors();
   const ws = useWs();
   const refresh = useRefresh();
   const [filter, setFilter] = useState<Filter>("All");

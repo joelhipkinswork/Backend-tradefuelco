@@ -4,9 +4,11 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Loading } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/lib/auth";
-import { color, font } from "@/lib/theme";
+import { AppearanceProvider, useAppearance, useColors } from "@/lib/appearance";
+import { font } from "@/lib/theme";
 
 function Screens() {
+  const color = useColors();
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
   const signedIn = !!user;
@@ -31,6 +33,12 @@ function Screens() {
   );
 }
 
+/** Dark icons on the light theme, light icons on the dark one. The login screen sets its own. */
+function ThemedStatusBar() {
+  const { scheme } = useAppearance();
+  return <StatusBar style={scheme === "dark" ? "light" : "dark"} />;
+}
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Archivo_400Regular,
@@ -43,8 +51,10 @@ export default function RootLayout() {
   });
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <AuthProvider>{fontsLoaded ? <Screens /> : <Loading />}</AuthProvider>
+      <AppearanceProvider>
+        <ThemedStatusBar />
+        <AuthProvider>{fontsLoaded ? <Screens /> : <Loading />}</AuthProvider>
+      </AppearanceProvider>
     </SafeAreaProvider>
   );
 }

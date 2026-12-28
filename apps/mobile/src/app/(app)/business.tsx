@@ -4,10 +4,11 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Card, Page, Row, Search, T } from "@/components/ui";
 import { companyStore } from "@/lib/api";
-import { color } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
 import { useWorkspace } from "@/lib/workspace";
 
 export default function Business() {
+  const color = useColors();
   const { companies, openCompany } = useWorkspace();
   const [q, setQ] = useState("");
   const current = companyStore.get();

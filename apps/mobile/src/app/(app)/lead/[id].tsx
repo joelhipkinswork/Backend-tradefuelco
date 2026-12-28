@@ -9,8 +9,10 @@ import { ago, money } from "@/lib/format";
 import { leadTone } from "@/lib/tones";
 import { LEAD_STATUSES } from "@/lib/types";
 import { useWorkspace, useWs } from "@/lib/workspace";
+import { useColors } from "@/lib/appearance";
 
 export default function LeadScreen() {
+  const color = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const ws = useWs();
   const { run } = useWorkspace();
@@ -37,7 +39,7 @@ export default function LeadScreen() {
           <T tone="muted">{lead.service}{lead.city ? ` · ${lead.city}` : ""}</T>
           <T size={13} tone="muted">{lead.source} · {ago(lead.createdAt)} ago{lead.value ? ` · worth about ${money(lead.value)}` : ""}</T>
           {!!lead.message && (
-            <View style={{ backgroundColor: "#F4F3F0", borderRadius: 10, padding: 12, marginTop: 4 }}>
+            <View style={{ backgroundColor: color.cream, borderRadius: 10, padding: 12, marginTop: 4 }}>
               <T>“{lead.message}”</T>
             </View>
           )}

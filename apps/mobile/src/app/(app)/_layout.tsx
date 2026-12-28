@@ -2,10 +2,12 @@ import { Stack } from "expo-router";
 import { View } from "react-native";
 import { Button, Empty, Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { color, font } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
+import { font } from "@/lib/theme";
 import { useWorkspace, WorkspaceProvider } from "@/lib/workspace";
 
 function Gate() {
+  const color = useColors();
   const { status, error, reload } = useWorkspace();
   const { signOut } = useAuth();
   if (status === "loading") return <Loading />;

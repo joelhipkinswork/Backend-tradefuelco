@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Chip, Empty, Page, Row, Search, Segments, TabTitle, T } from "@/components/ui";
 import { money } from "@/lib/format";
-import { color } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
 import { stageTone } from "@/lib/tones";
 import { JOB_STAGES, type JobStage } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
@@ -15,6 +15,7 @@ const FILTERS: readonly Filter[] = ["Active", ...JOB_STAGES, "All"];
 const ACTIVE: JobStage[] = ["Request", "Qualifying", "Quoted", "Approved", "In progress"];
 
 export default function Jobs() {
+  const color = useColors();
   const ws = useWs();
   const refresh = useRefresh();
   const [filter, setFilter] = useState<Filter>("Active");

@@ -4,7 +4,7 @@ import { Alert, View } from "react-native";
 import { Card, Chip, Empty, Page, Row, Segments, T } from "@/components/ui";
 import { crm } from "@/lib/api";
 import { docTotal, money, when } from "@/lib/format";
-import { color } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
 import { invoiceLabel, invoiceTone, quoteTone } from "@/lib/tones";
 import type { Invoice, PayMethod, Quote, SendResult } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
@@ -24,6 +24,7 @@ function sent(r: SendResult | null, what: string) {
 }
 
 export default function Money() {
+  const color = useColors();
   const ws = useWs();
   const { run } = useWorkspace();
   const refresh = useRefresh();

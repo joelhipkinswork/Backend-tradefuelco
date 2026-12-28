@@ -9,12 +9,13 @@ import { crm, fileUrl } from "@/lib/api";
 import { docTotal, money } from "@/lib/format";
 import { pickPhotos, uploadJobPhotos } from "@/lib/photos";
 import { sentMessage } from "@/lib/sent";
-import { color } from "@/lib/theme";
+import { useColors } from "@/lib/appearance";
 import { invoiceLabel, invoiceTone, quoteTone, stageTone } from "@/lib/tones";
 import { JOB_STAGES, PHOTO_TAGS, type Photo, type SendResult } from "@/lib/types";
 import { useWorkspace, useWs } from "@/lib/workspace";
 
 export default function JobScreen() {
+  const color = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const ws = useWs();
   const { run } = useWorkspace();
