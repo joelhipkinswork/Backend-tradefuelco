@@ -37,6 +37,15 @@
           "photosPermission": "Pick job photos to add to your jobs.",
           "cameraPermission": "Take job photos to add to your jobs."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#15181D"
+        }
       ]
     ],
     "scheme": "tradefuel"

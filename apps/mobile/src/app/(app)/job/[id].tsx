@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Alert, Image, Pressable, View, useWindowDimensions } from "react-native";
 import { ContactButtons, openMaps } from "@/components/contact";
@@ -8,18 +8,11 @@ import { Button, Card, Chip, Empty, Page, Row, Section, Segments, T } from "@/co
 import { crm, fileUrl } from "@/lib/api";
 import { docTotal, money } from "@/lib/format";
 import { pickPhotos, uploadJobPhotos } from "@/lib/photos";
+import { sentMessage } from "@/lib/sent";
 import { color } from "@/lib/theme";
 import { invoiceLabel, invoiceTone, quoteTone, stageTone } from "@/lib/tones";
 import { JOB_STAGES, PHOTO_TAGS, type Photo, type SendResult } from "@/lib/types";
 import { useWorkspace, useWs } from "@/lib/workspace";
-
-function sentMessage(r: SendResult, what: string) {
-  if (r.emailed) return `${what} emailed.`;
-  if (r.reason === "no-email") return `Saved, but there's no email for this customer, so nothing was sent.`;
-  if (r.reason === "sample") return `Saved. The sample business never sends real emails.`;
-  if (r.reason === "not-set-up") return `Saved, but email isn't set up on Trade Fuel yet, so nothing was sent.`;
-  return `Saved, but the email didn't go out.`;
-}
 
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -107,18 +100,27 @@ export default function JobScreen() {
           </Card>
         </Section>
 
-        {(quotes.length > 0 || invoices.length > 0) && (
-          <Section title="Quotes & invoices">
+        <Section title="Quotes & invoices" action={<Button small variant="ghost" icon="add" title="New quote" onPress={() => router.push({ pathname: "/quote/[id]", params: { id: "new", jobId: job.id } })} />}>
+          {quotes.length > 0 || invoices.length > 0 ? (
             <Card style={{ paddingVertical: 4 }}>
               {quotes.map((q) => (
-                <Row key={q.id} icon="document-text-outline" title={`Quote ${q.ref}`} sub={money(docTotal(q))} right={<Chip label={q.status} tone={quoteTone[q.status]} />} />
+                <Row
+                  key={q.id}
+                  icon="document-text-outline"
+                  title={`Quote ${q.ref}`}
+                  sub={q.status === "Draft" ? `${money(docTotal(q))} · tap to edit` : money(docTotal(q))}
+                  right={<Chip label={q.status} tone={quoteTone[q.status]} />}
+                  onPress={q.status === "Draft" ? () => router.push({ pathname: "/quote/[id]", params: { id: q.id } }) : undefined}
+                />
               ))}
               {invoices.map((i) => (
                 <Row key={i.id} icon="receipt-outline" title={`Invoice ${i.ref}`} sub={money(docTotal(i))} right={<Chip label={invoiceLabel(i)} tone={invoiceTone(i)} />} />
               ))}
             </Card>
-          </Section>
-        )}
+          ) : (
+            <T tone="muted" size={14}>No quote yet. Make one here and send it from the job.</T>
+          )}
+        </Section>
 
         {job.stage === "Done" && (
           <Button title={job.reviewAsked ? "Review requested" : "Ask for a Google review"} icon="star" variant="dark" disabled={job.reviewAsked} onPress={askReview} />

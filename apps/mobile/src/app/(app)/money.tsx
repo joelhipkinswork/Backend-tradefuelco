@@ -44,6 +44,7 @@ export default function Money() {
 
   function quoteMenu(q: Quote) {
     const actions = [];
+    if (q.status === "Draft") actions.push({ text: "Edit", onPress: () => router.push({ pathname: "/quote/[id]", params: { id: q.id } }) });
     if (q.status === "Draft") actions.push({ text: "Send to customer", onPress: async () => sent(await run(() => crm<SendResult>("POST", `quotes/${q.id}/send`)), "Quote") });
     if (q.status === "Accepted" && !ws.invoices.some((i) => i.quoteId === q.id))
       actions.push({ text: "Turn into an invoice", onPress: () => run(() => crm("POST", `quotes/${q.id}/invoice`)) });

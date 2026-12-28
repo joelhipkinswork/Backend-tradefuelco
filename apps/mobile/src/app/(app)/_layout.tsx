@@ -40,6 +40,7 @@ function Gate() {
       <Stack.Screen name="lead/[id]" options={{ title: "Lead" }} />
       <Stack.Screen name="job/[id]" options={{ title: "Job" }} />
       <Stack.Screen name="thread/[id]" options={{ title: "Messages" }} />
+      <Stack.Screen name="quote/[id]" options={{ title: "Quote" }} />
       <Stack.Screen name="money" options={{ title: "Quotes & invoices" }} />
       <Stack.Screen name="business" options={{ title: "Switch business", presentation: "modal" }} />
     </Stack>

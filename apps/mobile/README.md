@@ -9,6 +9,7 @@ Expo (SDK 58) + Expo Router app for contractors. Same API as the dashboard: it t
 - **Today**: today's visits, new leads, messages waiting, money owed
 - **Leads**: search and filter, call / text / email, change status, notes, turn into a job
 - **Jobs**: stage, directions, photos from the camera or library (shrunk to 1600px JPEG before upload), notes, review request
+- **Quotes** (`/quote/new?jobId=…`, `/quote/<id>`): make a quote from a job (lines, price list fill, tax, terms), edit drafts, save or send
 - **Inbox**: conversations, reply (saved; real texting needs a phone number connected)
 - **More**: quotes and invoices (send, remind, mark paid), switch business (Trade Fuel team), sign out
 
@@ -28,6 +29,9 @@ CORS_ORIGINS must include http://localhost:8081; production only allows app.trad
 
 ## Before the stores
 
-- Expo account + `npx eas-cli@latest build` for iOS and Android; Apple Developer ($99/yr) and Google Play ($25) accounts
-- App icon and splash in Trade Fuel branding (still Expo's placeholders in `assets/`)
-- Bundle id `com.tradefuelco.app` is set in app.json
+- Icon, Android adaptive icon and splash are in Trade Fuel branding (`assets/`, drawn from the wrench-flame mark)
+- `eas.json` has development / preview / production profiles, all pointing at https://api.tradefuelco.com;
+  version numbers are kept by EAS (`appVersionSource: remote`, production auto-increments)
+- Still needed: an Expo account (`npx eas-cli@latest login`, then `init` links the project), Apple Developer ($99/yr)
+  and Google Play ($25) accounts, store screenshots and listing text, a privacy policy URL
+- Bundle id / package `com.tradefuelco.app` is set in app.json
