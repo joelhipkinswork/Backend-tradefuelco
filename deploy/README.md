@@ -39,6 +39,8 @@ give it a public domain (e.g. files.tradefuelco.com) and an API token with Objec
 `STORAGE_DRIVER=s3`, `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `S3_REGION=auto`, `S3_BUCKET`,
 `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL=https://files.tradefuelco.com`. New uploads go to the bucket;
 photos already in the volume keep working from /files. The crm service refuses to start if an S3 setting is missing.
+Photos served at /files tell Cloudflare not to keep a copy (`Cloudflare-CDN-Cache-Control: no-store`) so a deleted photo is
+gone at once. A bucket domain is cached by Cloudflare: add a Cache Rule "bypass cache" for it if that matters.
 
 ## Sign-up
 

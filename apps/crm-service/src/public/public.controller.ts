@@ -55,7 +55,8 @@ export class FilesController {
     res.sendFile(name, {
       root: config.uploadDir, maxAge: "365d", immutable: true,
       // The dashboard is on another address than the API, so allow it to show the image.
-      headers: { "Cross-Origin-Resource-Policy": "cross-origin", "X-Content-Type-Options": "nosniff" },
+      // Browsers may keep it; Cloudflare may not, so a deleted photo is really gone (its edge copy would outlive the delete).
+      headers: { "Cross-Origin-Resource-Policy": "cross-origin", "X-Content-Type-Options": "nosniff", "Cloudflare-CDN-Cache-Control": "no-store" },
     }, (err) => { if (err && !res.headersSent) res.status(404).json({ statusCode: 404, message: "Photo not found" }); });
   }
 }
