@@ -33,6 +33,7 @@ export default function Money() {
 
   function invoiceMenu(i: Invoice) {
     const actions = [];
+    if (i.status === "Draft") actions.push({ text: "Edit", onPress: () => router.push({ pathname: "/invoice/[id]", params: { id: i.id } }) });
     if (i.status === "Draft") actions.push({ text: "Send to customer", onPress: async () => sent(await run(() => crm<SendResult>("POST", `invoices/${i.id}/send`)), "Invoice") });
     if (i.status === "Sent") {
       actions.push({ text: "Send a reminder", onPress: async () => sent(await run(() => crm<SendResult>("POST", `invoices/${i.id}/remind`)), "Reminder") });

@@ -42,7 +42,8 @@ export default function More() {
 
         <Section title="Your business">
           <Card style={{ paddingVertical: 4 }}>
-            <Row icon="people-outline" title="Customers" sub={`${ws.customers.length} saved`} />
+            <Row icon="calendar-outline" title="Schedule" sub={`${ws.appointments.filter((a) => new Date(a.start) > new Date() && a.status !== "Completed").length} visits coming up`} onPress={() => router.push("/schedule")} />
+            <Row icon="people-outline" title="Customers" sub={`${ws.customers.length} saved`} onPress={() => router.push("/customers")} />
             <Row icon="star-outline" title="Reviews" sub={ws.reviews.length ? `${avg.toFixed(1)} average from ${ws.reviews.length}` : "None yet"} />
             <Row icon="desktop-outline" title="Full dashboard" sub="Marketing, reports, settings and more" onPress={() => Linking.openURL("https://app.tradefuelco.com")} />
           </Card>

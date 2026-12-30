@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Card, Chip, Empty, Page, Row, Search, Segments, TabTitle, T } from "@/components/ui";
+import { Button, Card, Chip, Empty, Page, Row, Search, Segments, TabTitle, T } from "@/components/ui";
 import { money } from "@/lib/format";
 import { useColors } from "@/lib/appearance";
 import { stageTone } from "@/lib/tones";
@@ -37,7 +37,7 @@ export default function Jobs() {
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: color.cream }}>
       <Page {...refresh}>
-        <TabTitle title="Jobs" sub={`${counts.Active} active · ${counts["In progress"] ?? 0} in progress`} />
+        <TabTitle title="Jobs" sub={`${counts.Active} active · ${counts["In progress"] ?? 0} in progress`} right={<Button small icon="add" title="Job" accessibilityLabel="Add a job" onPress={() => router.push("/job/new")} />} />
         <Search value={q} onChangeText={setQ} placeholder="Search job, customer, town" />
         <Segments options={FILTERS} value={filter} onChange={setFilter} counts={counts} />
         {rows.length === 0 ? (

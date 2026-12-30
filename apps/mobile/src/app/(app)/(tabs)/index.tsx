@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Mark } from "@/components/logo";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Card, Chip, Empty, H1, Page, Row, Section, T, type IconName } from "@/components/ui";
+import { Button, Card, Chip, Empty, H1, Page, Row, Section, T, type IconName } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { docTotal, firstName, isToday, money, when } from "@/lib/format";
 import { useColors } from "@/lib/appearance";
@@ -65,7 +65,7 @@ export default function Today() {
           <Stat icon="cash" value={money(Math.round(owed))} label="Owed to you" onPress={() => router.push("/money")} />
         </View>
 
-        <Section title={`Today · ${visits.length} visit${visits.length === 1 ? "" : "s"}`}>
+        <Section title={`Today · ${visits.length} visit${visits.length === 1 ? "" : "s"}`} action={<Button small variant="ghost" icon="calendar" title="Schedule" onPress={() => router.push("/schedule")} />}>
           {visits.length === 0 ? (
             <Card><T tone="muted">Nothing booked for today.</T></Card>
           ) : (
@@ -107,7 +107,7 @@ export default function Today() {
           <Section title="Coming up">
             <Card style={{ paddingVertical: 4 }}>
               {upcoming.map((a) => (
-                <Row key={a.id} icon="calendar-outline" title={`${a.customer} · ${a.service}`} sub={when(a.start)} />
+                <Row key={a.id} icon="calendar-outline" title={`${a.customer} · ${a.service}`} sub={when(a.start)} onPress={() => router.push("/schedule")} />
               ))}
             </Card>
           </Section>

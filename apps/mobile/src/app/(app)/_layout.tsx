@@ -42,7 +42,15 @@ function Gate() {
       <Stack.Screen name="lead/[id]" options={{ title: "Lead" }} />
       <Stack.Screen name="job/[id]" options={{ title: "Job" }} />
       <Stack.Screen name="thread/[id]" options={{ title: "Messages" }} />
+      <Stack.Screen name="lead/new" options={{ title: "New lead" }} />
+      <Stack.Screen name="job/new" options={{ title: "New job" }} />
       <Stack.Screen name="quote/[id]" options={{ title: "Quote" }} />
+      <Stack.Screen name="invoice/[id]" options={{ title: "Invoice" }} />
+      <Stack.Screen name="customers" options={{ title: "Customers" }} />
+      <Stack.Screen name="customer/[id]" options={{ title: "Customer" }} />
+      <Stack.Screen name="customer/edit" options={{ title: "Customer" }} />
+      <Stack.Screen name="schedule" options={{ title: "Schedule" }} />
+      <Stack.Screen name="visit/new" options={{ title: "Book a visit" }} />
       <Stack.Screen name="money" options={{ title: "Quotes & invoices" }} />
       <Stack.Screen name="business" options={{ title: "Switch business", presentation: "modal" }} />
     </Stack>

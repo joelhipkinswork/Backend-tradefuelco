@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Card, Chip, Empty, Page, Row, Search, Segments, TabTitle, T } from "@/components/ui";
+import { Button, Card, Chip, Empty, Page, Row, Search, Segments, TabTitle, T } from "@/components/ui";
 import { ago, money } from "@/lib/format";
 import { useColors } from "@/lib/appearance";
 import { leadTone } from "@/lib/tones";
@@ -36,7 +36,7 @@ export default function Leads() {
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: color.cream }}>
       <Page {...refresh}>
-        <TabTitle title="Leads" sub={`${counts.New ?? 0} new · ${counts.Open} open`} />
+        <TabTitle title="Leads" sub={`${counts.New ?? 0} new · ${counts.Open} open`} right={<Button small icon="add" title="Lead" accessibilityLabel="Add a lead" onPress={() => router.push("/lead/new")} />} />
         <Search value={q} onChangeText={setQ} placeholder="Search name, phone, town" />
         <Segments options={FILTERS} value={filter} onChange={setFilter} counts={counts} />
         {rows.length === 0 ? (
