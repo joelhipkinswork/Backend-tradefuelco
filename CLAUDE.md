@@ -26,6 +26,9 @@ This repo is the backend for its client dashboard + mobile app. Areeb builds it.
   (needs accounts): SMTP, Stripe (`/pay` has a test button, off in production), texts/phone number, Google/Facebook, ad accounts, AI.
 - `/assistant` is keyword rules in `src/lib/assistant.ts`, not AI yet. It only makes drafts.
 - Prospect Feed (Topline Pro feature) left out on purpose until the rules of Nextdoor-type sites are checked.
+- Photos (`crm-service/src/common/files.ts`): sharp turns every upload into a 2048px WebP + 480px thumbnail (`Photo.thumb`),
+  upright, with all metadata (GPS) dropped, one at a time (512 MB container). `STORAGE_DRIVER=local` (UPLOAD_DIR, served at /files)
+  or `s3` (Cloudflare R2 etc., S3_* vars, saved as full public URLs). Older uploads get thumbnails at start-up.
 - Mobile app: `apps/mobile` (Expo SDK 58, Expo Router). Today / Leads / Jobs (photos) / Inbox / More, same workspace API. See its README.
 - Sign-up: `PUBLIC_SIGNUP` (off in production) = only people with an open invite can create accounts.
 - Production: app/api.tradefuelco.com on the Trade Fuel VPS, steps in deploy/README.md (nightly backups via deploy/backup.sh).

@@ -1,9 +1,11 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Alert, Image, Pressable, View, useWindowDimensions } from "react-native";
+import { Image } from "expo-image";
+import { ActivityIndicator, Alert, Pressable, View, useWindowDimensions } from "react-native";
 import { ContactButtons, openMaps } from "@/components/contact";
 import { Notes } from "@/components/notes";
+import { PhotoViewer } from "@/components/photo-viewer";
 import { Button, Card, Chip, Empty, Page, Row, Section, Segments, T } from "@/components/ui";
 import { crm, fileUrl } from "@/lib/api";
 import { docTotal, money } from "@/lib/format";
@@ -11,7 +13,7 @@ import { pickPhotos, uploadJobPhotos } from "@/lib/photos";
 import { sentMessage } from "@/lib/sent";
 import { useColors } from "@/lib/appearance";
 import { invoiceLabel, invoiceTone, quoteTone, stageTone } from "@/lib/tones";
-import { JOB_STAGES, PHOTO_TAGS, type Photo, type SendResult } from "@/lib/types";
+import { JOB_STAGES, type Photo, type PhotoTag, type SendResult } from "@/lib/types";
 import { useWorkspace, useWs } from "@/lib/workspace";
 
 export default function JobScreen() {
@@ -21,6 +23,7 @@ export default function JobScreen() {
   const { run } = useWorkspace();
   const { width } = useWindowDimensions();
   const [uploading, setUploading] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
   const job = ws.jobs.find((j) => j.id === id);
   if (!job) return <Empty icon="hammer-outline" title="Job not found" text="It may have been removed." />;
 
@@ -39,13 +42,8 @@ export default function JobScreen() {
     if (added) Alert.alert("Photos added", `${added} photo${added === 1 ? "" : "s"} saved to this job.`);
   }
 
-  function photoMenu(p: Photo) {
-    Alert.alert("Photo", `Tagged “${p.tag}”`, [
-      ...PHOTO_TAGS.filter((t) => t !== p.tag).map((t) => ({ text: `Mark as ${t}`, onPress: () => run(() => crm("PATCH", `photos/${p.id}`, { tag: t })) })),
-      { text: "Delete photo", style: "destructive" as const, onPress: () => run(() => crm("DELETE", `photos/${p.id}`)) },
-      { text: "Cancel", style: "cancel" as const },
-    ]);
-  }
+  const tagPhoto = (p: Photo, tag: PhotoTag) => run(() => crm("PATCH", `photos/${p.id}`, { tag }));
+  const deletePhoto = (p: Photo) => run(() => crm("DELETE", `photos/${p.id}`));
 
   async function askReview() {
     const r = await run(() => crm<SendResult>("POST", `jobs/${job!.id}/review-request`));
@@ -80,9 +78,9 @@ export default function JobScreen() {
           <Card>
             {job.photos.length === 0 && <T tone="muted">No photos yet. Before and after shots help you win reviews and show off your work.</T>}
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {job.photos.map((p) => (
-                <Pressable key={p.id} onPress={() => photoMenu(p)} accessibilityLabel={`${p.tag} photo`} accessibilityRole="button">
-                  <Image source={{ uri: fileUrl(p.src) }} style={{ width: tile, height: tile, borderRadius: 8, backgroundColor: color.line }} />
+              {job.photos.map((p, i) => (
+                <Pressable key={p.id} onPress={() => setViewing(i)} accessibilityLabel={`${p.tag} photo, open full screen`} accessibilityRole="button">
+                  <Image source={{ uri: fileUrl(p.thumb ?? p.src) }} recyclingKey={p.id} transition={120} style={{ width: tile, height: tile, borderRadius: 8, backgroundColor: color.line }} />
                   <View style={{ position: "absolute", left: 4, bottom: 4, backgroundColor: "rgba(21,24,29,.75)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
                     <T size={11} weight="semibold" tone="white">{p.tag}</T>
                   </View>
@@ -101,7 +99,15 @@ export default function JobScreen() {
           </Card>
         </Section>
 
-        <Section title="Quotes & invoices" action={<Button small variant="ghost" icon="add" title="New quote" onPress={() => router.push({ pathname: "/quote/[id]", params: { id: "new", jobId: job.id } })} />}>
+        <Section
+          title="Quotes & invoices"
+          action={
+            <View style={{ flexDirection: "row" }}>
+              <Button small variant="ghost" icon="add" title="Quote" accessibilityLabel="New quote" onPress={() => router.push({ pathname: "/quote/[id]", params: { id: "new", jobId: job.id } })} />
+              <Button small variant="ghost" icon="add" title="Invoice" accessibilityLabel="New invoice" onPress={() => router.push({ pathname: "/invoice/[id]", params: { id: "new", jobId: job.id } })} />
+            </View>
+          }
+        >
           {quotes.length > 0 || invoices.length > 0 ? (
             <Card style={{ paddingVertical: 4 }}>
               {quotes.map((q) => (
@@ -115,11 +121,18 @@ export default function JobScreen() {
                 />
               ))}
               {invoices.map((i) => (
-                <Row key={i.id} icon="receipt-outline" title={`Invoice ${i.ref}`} sub={money(docTotal(i))} right={<Chip label={invoiceLabel(i)} tone={invoiceTone(i)} />} />
+                <Row
+                  key={i.id}
+                  icon="receipt-outline"
+                  title={`Invoice ${i.ref}`}
+                  sub={i.status === "Draft" ? `${money(docTotal(i))} · tap to edit` : money(docTotal(i))}
+                  right={<Chip label={invoiceLabel(i)} tone={invoiceTone(i)} />}
+                  onPress={i.status === "Draft" ? () => router.push({ pathname: "/invoice/[id]", params: { id: i.id } }) : undefined}
+                />
               ))}
             </Card>
           ) : (
-            <T tone="muted" size={14}>No quote yet. Make one here and send it from the job.</T>
+            <T tone="muted" size={14}>No quote or invoice yet. Make one here and send it from the job.</T>
           )}
         </Section>
 
@@ -129,6 +142,7 @@ export default function JobScreen() {
 
         <Notes notes={job.notes} onAdd={(text) => run(() => crm("POST", `jobs/${job.id}/notes`, { text }))} />
       </Page>
+      <PhotoViewer photos={job.photos} start={viewing} onClose={() => setViewing(null)} onTag={tagPhoto} onDelete={deletePhoto} />
     </>
   );
 }

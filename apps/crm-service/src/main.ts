@@ -4,7 +4,9 @@ import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { prisma } from "@tradefuel/database";
 import { AppModule } from "./app.module";
+import { backfillThumbs } from "./common/files";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -26,6 +28,7 @@ async function bootstrap() {
 
   await app.listen(config.ports.crm);
   Logger.log(`listening on :${config.ports.crm}`, "crm-service");
+  void backfillThumbs(prisma).catch((e) => Logger.warn(`Thumbnail backfill stopped: ${e.message}`, "files"));
 }
 
 bootstrap();

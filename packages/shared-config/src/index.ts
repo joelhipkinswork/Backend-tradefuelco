@@ -79,6 +79,20 @@ export const config = {
 
   /** Where uploaded job photos are kept. Put it on a persistent volume in production. */
   uploadDir: resolve(rootDir ?? process.cwd(), process.env.UPLOAD_DIR || "uploads"),
+  /**
+   * Where photos are kept. "local" = uploadDir, served by the API at /files/<name>.
+   * "s3" = an S3-compatible bucket (Cloudflare R2, AWS S3, Backblaze B2), served from S3_PUBLIC_URL.
+   */
+  storage: {
+    driver: (process.env.STORAGE_DRIVER === "s3" ? "s3" : "local") as "local" | "s3",
+    endpoint: process.env.S3_ENDPOINT ?? "",
+    region: process.env.S3_REGION || "auto",
+    bucket: process.env.S3_BUCKET ?? "",
+    accessKeyId: process.env.S3_ACCESS_KEY_ID ?? "",
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "",
+    /** Public address of the bucket, e.g. https://files.tradefuelco.com (no trailing slash). */
+    publicUrl: stripSlash(process.env.S3_PUBLIC_URL ?? ""),
+  },
   /** "Test payment" on homeowner invoices marks them paid with no money moving, so it is off in production. */
   testPayments: process.env.TEST_PAYMENTS ? process.env.TEST_PAYMENTS === "true" : !isProd,
   /** Gets client requests (new page, plan questions). Empty = only saved in the dashboard. */

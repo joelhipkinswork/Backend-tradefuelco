@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { config } from "@tradefuel/shared-config";
 import { prisma } from "@tradefuel/database";
+import sharp from "sharp";
 
 const API = process.env.API_URL ?? "http://localhost:4400";
 if (!/localhost|127\.0\.0\.1/.test(API) || config.isProd) throw new Error("Only run this against a local stack");
@@ -140,15 +141,26 @@ test("photos: real images only, shown to anyone with the address, gone when remo
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
   await call(ann, "POST", `/crm/jobs/${job}/photos`, form("<script>alert(1)</script>", "a.png"), 400);
   await call(bob, "POST", `/crm/jobs/${job}/photos`, form(png, "a.png"), 404);
-  await call(ann, "POST", `/crm/jobs/${job}/photos`, form(png, "a.png"));
+  // A big phone photo with a GPS location: saved as a 2048px WebP plus a 480px thumbnail, location gone.
+  const gps = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: "#c96" } }).jpeg()
+    .withExif({ IFD0: { Make: "TestCam" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "40/1 45/1 0/1" } }).toBuffer();
+  assert.ok((await sharp(gps).metadata()).exif);
+  await call(ann, "POST", `/crm/jobs/${job}/photos`, form(gps, "a.jpg"));
   const photo = (await ws(ann)).jobs[0].photos[0];
   const res = await fetch(API + photo.src);
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("cross-origin-resource-policy"), "cross-origin");
+  const full = await sharp(Buffer.from(await res.arrayBuffer())).metadata();
+  assert.deepEqual([full.format, full.width, full.height, full.exif], ["webp", 2048, 1536, undefined]);
+  const thumb = await sharp(Buffer.from(await (await fetch(API + photo.thumb)).arrayBuffer())).metadata();
+  assert.deepEqual([thumb.width, thumb.exif], [480, undefined]);
+  await call(ann, "POST", `/crm/jobs/${job}/photos`, form(png, "b.png")); // tiny ones aren't blown up
   await call(null, "GET", "/files/..%2f..%2f.env", null, 404);
   await call(bob, "DELETE", `/crm/photos/${photo.id}`, null, 404);
   await call(ann, "DELETE", `/crm/photos/${photo.id}`);
+  await call(ann, "DELETE", `/crm/photos/${(await ws(ann)).jobs[0].photos[0].id}`);
   assert.equal((await fetch(API + photo.src)).status, 404);
+  assert.equal((await fetch(API + photo.thumb)).status, 404);
 });
 
 test("team: invite, join once, roles", async () => {

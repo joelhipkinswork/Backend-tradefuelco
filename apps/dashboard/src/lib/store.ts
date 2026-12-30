@@ -53,7 +53,7 @@ export async function load(): Promise<void> {
     const now = JSON.stringify([version, next]);
     if (state && now === last) return;
     last = now;
-    for (const j of next.jobs) for (const p of j.photos) p.src = photoIn(p.src);
+    for (const j of next.jobs) for (const p of j.photos) { p.src = photoIn(p.src); p.thumb = p.thumb && photoIn(p.thumb); }
     for (const p of next.posts) p.photo = p.photo && photoIn(p.photo);
     state = next;
     status = "ready";

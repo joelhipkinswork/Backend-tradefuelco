@@ -47,7 +47,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#15181D"
         }
-      ]
+      ],
+      "expo-image"
     ],
     "scheme": "tradefuel",
     "extra": {

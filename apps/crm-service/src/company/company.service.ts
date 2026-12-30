@@ -64,7 +64,7 @@ export class CompanyService {
   async resetSample(ctx: CompanyCtx) {
     const c = await prisma.company.findUniqueOrThrow({ where: { id: ctx.id } });
     if (!c.isDemo) throw new ForbiddenException("Only the sample business can be reset");
-    const photos = await prisma.photo.findMany({ where: { companyId: c.id }, select: { src: true } });
+    const photos = await prisma.photo.findMany({ where: { companyId: c.id }, select: { src: true, thumb: true } });
     await prisma.$transaction(async (tx) => {
       const where = { companyId: c.id };
       await tx.lead.deleteMany({ where });
@@ -85,7 +85,7 @@ export class CompanyService {
       await tx.company.update({ where: { id: c.id }, data: { ...SAMPLE_COMPANY, services, ai, payments, notify } });
       await seedSample(tx, c.id);
     }, { timeout: 30_000 });
-    await deletePhotos(photos.map((p) => p.src));
+    await deletePhotos(photos.flatMap((p) => [p.src, p.thumb]));
     return { id: c.id };
   }
 

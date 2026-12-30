@@ -113,9 +113,9 @@ export class WorkService {
     if (!files.length) throw new BadRequestException("Pick at least one photo");
     if ((await prisma.photo.count({ where: { jobId: id } })) + files.length > MAX_PHOTOS) throw new BadRequestException(`A job can have up to ${MAX_PHOTOS} photos`);
     const tag = job.stage === "Done" ? "After" : job.stage === "In progress" ? "Progress" : "Before";
-    const srcs = await savePhotos(files);
-    await prisma.photo.createMany({ data: srcs.map((src) => ({ companyId: cid, jobId: id, src, tag })) });
-    return { added: srcs.length };
+    const saved = await savePhotos(files);
+    await prisma.photo.createMany({ data: saved.map((f) => ({ companyId: cid, jobId: id, src: f.src, thumb: f.thumb, tag })) });
+    return { added: saved.length };
   }
   private photo = async (cid: string, id: string) => must(await prisma.photo.findFirst({ where: { id, companyId: cid } }), "Photo");
   async tagPhoto(cid: string, id: string, tag: string) {
@@ -129,7 +129,7 @@ export class WorkService {
       prisma.photo.delete({ where: { id } }),
       prisma.post.updateMany({ where: { companyId: cid, photo: p.src }, data: { photo: null } }),
     ]);
-    await deletePhotos([p.src]);
+    await deletePhotos([p.src, p.thumb]);
     return { id };
   }
   /** Asks the customer for a review by email. Works from a finished job. */

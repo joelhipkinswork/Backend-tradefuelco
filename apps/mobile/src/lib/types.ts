@@ -99,7 +99,8 @@ export interface CompanyInfo {
 export interface CompanySummary { id: string; name: string; trade: string; isDemo: boolean }
 
 export interface Note { id: string; text: string; at: string }
-export interface Photo { id: string; src: string; tag: PhotoTag }
+/** thumb: 480px copy for grids; null for sample photos and older uploads (use src). */
+export interface Photo { id: string; src: string; thumb: string | null; tag: PhotoTag }
 export interface LineItem { id: string; description: string; qty: number; price: number }
 export interface Lead {
   id: string; ref: string; name: string; phone: string; email: string; city: string; service: string; source: Source;

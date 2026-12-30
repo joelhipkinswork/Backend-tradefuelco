@@ -77,8 +77,10 @@ export default function JobPage() {
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {job.photos.map((p) => (
                   <li key={p.id} className="group relative overflow-hidden rounded-2xl">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.src} alt={`${p.tag} photo`} className="aspect-4/3 w-full object-cover" />
+                    <a href={p.src} target="_blank" rel="noreferrer" aria-label={`Open ${p.tag.toLowerCase()} photo full size`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.thumb ?? p.src} alt={`${p.tag} photo`} loading="lazy" className="aspect-4/3 w-full object-cover" />
+                    </a>
                     <select aria-label="Photo type" value={p.tag} onChange={(e) => tagPhoto(p.id, e.target.value as PhotoTag)} className="absolute bottom-2 left-2 rounded-full bg-[#15181d] px-2.5 py-1 text-xs font-medium text-white">
                       {PHOTO_TAGS.map((x) => <option key={x}>{x}</option>)}
                     </select>

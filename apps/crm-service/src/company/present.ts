@@ -22,7 +22,7 @@ export const customer = (c: Db.Customer): T.Customer => ({
 });
 export const job = (j: Db.Job & { photos: Db.Photo[]; notes: Db.Note[] }): T.Job => ({
   id: j.id, ref: j.ref, customerId: j.customerId, title: j.title, service: j.service, address: j.address, city: j.city, stage: j.stage as T.JobStage,
-  source: j.source, value: Number(j.value), urgent: j.urgent, photos: j.photos.map((p) => ({ id: p.id, src: p.src, tag: p.tag as T.PhotoTag })),
+  source: j.source, value: Number(j.value), urgent: j.urgent, photos: j.photos.map((p) => ({ id: p.id, src: p.src, thumb: p.thumb, tag: p.tag as T.PhotoTag })),
   notes: j.notes.map(note), bookedAt: iso(j.bookedAt), reviewAsked: !!j.reviewAskedAt, createdAt: j.createdAt.toISOString(),
 });
 const doc = (d: Db.Quote | Db.Invoice) => ({

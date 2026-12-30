@@ -237,8 +237,10 @@ model Photo {
   company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   jobId     String
   job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  /// "/files/<name>" for uploads, "/sample/<name>" for the sample business.
+  /// "/files/<name>" (or the bucket's public URL + name) for uploads, "/sample/<name>" for the sample business.
   src       String
+  /// Small copy for grids (480px). Null for the sample photos and for uploads made before thumbnails existed.
+  thumb     String?
   tag       String
   createdAt DateTime @default(now())
 

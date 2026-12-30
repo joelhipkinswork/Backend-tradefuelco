@@ -46,7 +46,7 @@ export default function JobsPage() {
                   {col.map((j) => (
                     <Link key={j.id} href={`/jobs/${j.id}`} draggable onDragStart={(e) => e.dataTransfer.setData("id", j.id)} className="block cursor-grab overflow-hidden rounded-2xl border bg-surface transition hover:border-fg/25 active:cursor-grabbing">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {j.photos[0] && <img src={j.photos[0].src} alt="" draggable={false} className="h-28 w-full object-cover" />}
+                      {j.photos[0] && <img src={j.photos[0].thumb ?? j.photos[0].src} loading="lazy" alt="" draggable={false} className="h-28 w-full object-cover" />}
                       <div className="p-3">
                         <p className="text-sm font-semibold">{j.title}</p>
                         <p className="mt-0.5 text-xs text-muted">{customerOf(s, j.customerId)?.name} · {j.city}</p>

@@ -31,6 +31,15 @@ $C exec postgres pg_dump -U tradefuel tradefuel > backup.sql
 14 days kept, log in /var/log/tradefuel-backup.log. These stay on the same server, so also copy them off it now and then.
 Restore steps are at the top of the script.
 
+## Photos
+
+Uploads are turned into WebP (2048px + 480px thumbnail, no GPS/camera data) and kept in the `uploads` volume by default
+(`STORAGE_DRIVER=local`, covered by the nightly backup). To move them to a Cloudflare R2 bucket instead, make the bucket,
+give it a public domain (e.g. files.tradefuelco.com) and an API token with Object Read & Write, then set in .env.production:
+`STORAGE_DRIVER=s3`, `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `S3_REGION=auto`, `S3_BUCKET`,
+`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL=https://files.tradefuelco.com`. New uploads go to the bucket;
+photos already in the volume keep working from /files. The crm service refuses to start if an S3 setting is missing.
+
 ## Sign-up
 
 `PUBLIC_SIGNUP` in .env.production (default off in production): off means only people with an open invite can create

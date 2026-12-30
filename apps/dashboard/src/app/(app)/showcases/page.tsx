@@ -60,7 +60,7 @@ function Showcases() {
             {photos.filter((p) => tag === "All" || p.tag === tag).map((p) => (
               <li key={p.id}><Link href={`/jobs/${p.job.id}`} className="group relative block overflow-hidden rounded-[20px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.src} alt={`${p.tag}: ${p.job.title}`} className="aspect-square w-full object-cover" />
+                <img src={p.thumb ?? p.src} loading="lazy" alt={`${p.tag}: ${p.job.title}`} className="aspect-square w-full object-cover" />
                 <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-[#15181d] px-3 py-1 text-xs font-medium text-white">{p.tag}: {p.job.title}</span>
               </Link></li>
             ))}
