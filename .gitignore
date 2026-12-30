@@ -10,3 +10,9 @@ dist
 coverage
 /uploads
 !.env.production.example
+
+# Own repos, checked out here so one pnpm install, turbo and the Docker build cover everything:
+#   apps/dashboard -> github.com/joelhipkinswork/Frontend-tradefuelco
+#   apps/mobile    -> its own repo
+/apps/dashboard/
+/apps/mobile/

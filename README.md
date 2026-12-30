@@ -1,6 +1,14 @@
 # Trade Fuel — platform backend
 
-Backend and client dashboard (Next.js) for Trade Fuel; mobile app later.
+Backend for Trade Fuel (API gateway, identity and CRM services, database, deploy).
+The client dashboard and the mobile app are their own repos, checked out inside this one:
+
+```sh
+git clone https://github.com/joelhipkinswork/Backend-tradefuelco.git tradefuel && cd tradefuel
+git clone https://github.com/joelhipkinswork/Frontend-tradefuelco.git apps/dashboard
+git clone <mobile repo> apps/mobile
+pnpm install
+```
 NestJS microservices in a pnpm + Turborepo monorepo, same layout as Suuper.
 
 ```

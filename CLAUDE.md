@@ -29,6 +29,9 @@ This repo is the backend for its client dashboard + mobile app. Areeb builds it.
 - Photos (`crm-service/src/common/files.ts`): sharp turns every upload into a 2048px WebP + 480px thumbnail (`Photo.thumb`),
   upright, with all metadata (GPS) dropped, one at a time (512 MB container). `STORAGE_DRIVER=local` (UPLOAD_DIR, served at /files)
   or `s3` (Cloudflare R2 etc., S3_* vars, saved as full public URLs). Older uploads get thumbnails at start-up.
+- Three repos, one folder: this one is Backend-tradefuelco; `apps/dashboard` (Frontend-tradefuelco) and `apps/mobile` (own repo)
+  are separate git repos checked out inside it and ignored here. Commit and push each in its own folder.
+  The deploy (rsync + Docker) still builds from this whole folder.
 - Mobile app: `apps/mobile` (Expo SDK 58, Expo Router). Today / Leads / Jobs (photos) / Inbox / More, same workspace API. See its README.
 - Sign-up: `PUBLIC_SIGNUP` (off in production) = only people with an open invite can create accounts.
 - Production: app/api.tradefuelco.com on the Trade Fuel VPS, steps in deploy/README.md (nightly backups via deploy/backup.sh).
